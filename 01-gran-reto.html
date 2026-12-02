@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LPS1001 · El gran reto del español</title>
+<style>
+:root{font-family:'Segoe UI',system-ui,sans-serif;color:#203348;background:#edf2f6}
+*{box-sizing:border-box}
+body{max-width:1000px;margin:auto;padding:20px}
+header{background:#16384e;color:white;border-radius:18px;padding:24px}
+h1{margin:5px 0;font-size:clamp(25px,4vw,36px)}
+h2{margin:0 0 12px}
+p{line-height:1.5}
+small{font-size:13px}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button,select{font:inherit;padding:10px 14px;border:1px solid #9aafbf;border-radius:9px;background:white;color:#203348;cursor:pointer}
+button:hover:not(:disabled){border-color:#087f79}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #087f79;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.active,.primary{background:#16384e;color:white;border-color:#16384e}
+.panel{background:white;border:1px solid #d2dce5;border-radius:15px;padding:20px;margin:14px 0}
+.score{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.number{font-weight:750;font-size:36px;color:#14645f}
+.score p{margin:2px 0}
+.bar{height:8px;background:#dce5eb;border-radius:8px;overflow:hidden;margin:12px 0}
+.bar span{display:block;height:100%;background:#168078}
+.question{font-size:22px;font-weight:650;margin:18px 0}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left}
+.correct{background:#d7f2e5;color:#125537}
+.wrong{background:#ffe7e7;color:#8e2626}
+.feedback{min-height:32px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{min-height:75px;background:#244e61;color:white;padding:5px;overflow-wrap:anywhere}
+.tile.open{background:#e0edf4;color:#203348}
+.tile.matched{background:#d7f2e5;color:#125537;opacity:1}
+.answer{min-height:70px;border:2px dashed #a0b5c4;padding:10px;border-radius:10px}
+.map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:16px 0}
+.cell{min-height:54px;display:grid;place-content:center;text-align:center;background:#e3ece5;border-radius:6px;font-size:11px;overflow-wrap:anywhere}
+.road{background:#e9edf1}
+.player{background:#14645f;color:white;font-weight:700}
+.check{display:block;padding:9px 0}
+.check input{margin-right:10px}
+.muted{color:#536779}
+.result{padding:15px;border:1px solid #9ac9c3;border-radius:10px;margin:16px 0}
+.result strong{font-size:28px;color:#14645f}
+footer{font-size:13px;color:#536779}
+@media(max-width:450px){body{padding:10px}
+.panel{padding:14px}
+.tile{font-size:12px}
+}
+
+</style>
+</head>
+<body>
+<header><small>ESPAÑOL · LPS1001 · SEMANAS 2–8</small>
+<h1>El gran reto del español</h1>
+<div>Practica, aprende y celebra tu progreso.</div></header>
+<main class="panel" id="game"></main>
+<footer>El promedio corresponde a esta actividad. No se envía a Canvas.</footer>
+<script>
+const $=s=>document.querySelector(s),G=$('#game');
+let version=0;
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function phrase(n){return n===100?'¡Excelente! Tu esfuerzo y tu constancia dan sus frutos. ¡Sigue brillando!':n>=90?'¡Magnífico! Estás construyendo una base sólida. Confía en tus capacidades.':n>=80?'¡Muy bien! Cada paso te acerca a tus objetivos. ¡Sigue avanzando!':n>=70?'¡Buen trabajo! Tu progreso es evidente. Con la práctica, llegarás aún más lejos.':n>=60?'¡Vas por buen camino! Cada intento fortalece tu aprendizaje.':n>=50?'¡Sigue adelante! Cada error es una oportunidad para aprender y mejorar.':'¡Tú puedes! Aprender lleva tiempo. Cada pequeño paso cuenta.'}
+function result(n,d,label='Promedio del juego'){
+  const p=Math.round(100*n/d);
+  return `<div class="result" role="status"><div>${label}</div><strong>${p}%</strong><p>${n} de ${d} puntos</p><b>${phrase(p)}</b></div>`;
+}
+function btn(id,fn){let b=G.querySelector('#'+id);if(b)b.onclick=fn}
+const banks=[['Semana 2 · Rutinas y frecuencia',[
+['To get dressed','Vestirse','Sentarse','Acostarse','Descansar'],
+['Free time','El tiempo libre','Los deberes','Los hábitos','El trabajo'],
+['I go to bed','Me acuesto','Me levanto','Me siento','Me ducho'],
+['Hardly ever','Casi nunca','Casi siempre','A veces','A menudo'],
+['I have lunch at one.','Como a la una.','Como a las una.','Como por una.','Como en la una.'],
+['Three times a week','Tres veces por semana','Cada mañana','De lunes a viernes','Una vez a la semana'],
+['I do my homework','Hago los deberes','Voy a clase','Tengo tiempo','Veo la tele']]],
+['Semana 3 · Direcciones',[
+['Turn right.','Gira a la derecha.','Gira a la izquierda.','Sigue recto.','Cruza la calle.'],
+['Pedestrian crossing','El paso de peatones','El puente','La rotonda','El semáforo'],
+['Opposite the bank','Enfrente del banco','Detrás del banco','Lejos del banco','Alrededor del banco'],
+['Can I walk there?','¿Se puede ir andando?','¿Puede repetirlo?','¿Está lejos?','¿Dónde quedamos?'],
+['Take the second street on the left.','Toma la segunda calle a la izquierda.','Toma la primera calle a la derecha.','Cruza la calle.','Sigue recto.']]],
+['Semana 4 · Presente y reflexivos',[
+['Yo ___ español. (hablar)','hablo','hablas','habla','hablan'],
+['Nosotros ___ a las dos habitualmente. (comer)','comemos','comimos','comen','coméis'],
+['Vosotros ___ mucho. (estudiar)','estudiáis','estudian','estudiamos','estudias'],
+['Yo ___ ocho horas. (dormir)','duermo','dormo','duerme','dormí'],
+['Yo ___ a trabajar a las nueve normalmente. (empezar)','empiezo','empezo','empieza','empecé'],
+['Tú ___ duchas por la mañana.','te','me','se','os'],
+['Nosotros ___ levantamos a las ocho.','nos','se','me','os'],
+['I wake up.','Me despierto.','Me desperto.','Me despierta.','Te despierto.']]],
+['Semana 5 · Ser, estar y planes',[
+['Madrid ___ en España.','está','es','son','están'],
+['Yo ___ estudiante.','soy','estoy','es','está'],
+['La fiesta ___ en mi casa.','es','está','son','están'],
+['Ana is bored.','Ana está aburrida.','Ana es aburrida.','Ana está divertida.','Ana es divertida.'],
+['Shall we meet up?','¿Quedamos?','¿Qué pasó?','¿Dónde estuviste?','¿Cómo eres?'],
+['Sorry, I can’t.','Lo siento, no puedo.','¡Buena idea!','¡De acuerdo!','¡Perfecto!'],
+['I fancy some tapas.','Me apetecen unas tapas.','Me apetece unas tapas.','Me apetecen salir.','Me apetece salir.'],
+['¿Quieres ___ al cine?','ir','voy','vas','fui']]],
+['Semanas 6–7 · El pasado',[
+['Ayer ___ español. (yo, estudiar)','estudié','estudio','estudia','estudiar'],
+['Normalmente ___ café. (yo, beber)','bebo','bebí','bebió','beber'],
+['El sábado pasado ___ con mis amigos. (yo, salir)','salí','salgo','sale','salir'],
+['Anoche ___ en casa. (yo, estar)','estuve','estoy','estuvo','estar'],
+['The day before yesterday','Anteayer','Ayer','Anoche','Una vez'],
+['I had a great time.','Lo pasé genial.','Lo paso genial.','Me gusta mi rutina.','Estoy en casa.'],
+['Yo · hacer · pasado','hice','hizo','hací','hago'],
+['Él · decir · pasado','dijo','dije','deció','dice'],
+['Vosotros · comer · pasado','comisteis','comieron','comimos','comiste']]],
+['Semana 8 · Pasado y gustos',[
+['Ella · dormir · pasado','durmió','dormió','dormí','duerme'],
+['Yo · jugar · pasado','jugué','jugé','jugó','juego'],
+['Él · leer · pasado','leyó','leió','leí','lee'],
+['Ella · vestirse · pasado','se vistió','se vestió','me vestí','se viste'],
+['Me ___ el cuadro.','gustó','gustaron','gusté','gustaste'],
+['Me ___ los autorretratos.','gustaron','gustó','gusté','gustaste'],
+['Nos ___ las películas.','encantaron','encantó','encantamos','encanté'],
+['Me ___ visitar el museo.','gustó','gustaron','gusté','gustaste'],
+['Self-portrait','El autorretrato','El retrato','La exposición','El estilo'],
+['I didn’t like it at all.','No me gustó nada.','Me gustó bastante.','Me encantó.','Me gustó un poco.']]]];
+function quiz(){let topic=0,i=0,n=0,qs=[],opts=[],chosen=null;function reset(){i=0;n=0;chosen=null;qs=shuffle(banks[topic][1]);opts=shuffle(qs[0].slice(1));draw()}function draw(){let q=qs[i],done=i===qs.length;G.innerHTML=`<h2>El gran reto del español</h2><p>Selecciona la respuesta correcta.</p><select id="topic" aria-label="Tema">${banks.map((b,k)=>`<option value="${k}" ${k===topic?'selected':''}>${b[0]}</option>`).join('')}</select>${done?result(n,qs.length):`<p>Pregunta ${i+1} de ${qs.length} · Aciertos: ${n}</p><div class="question">${esc(q[0])}</div><div class="opts">${opts.map((o,k)=>`<button data-o="${k}" ${chosen!==null?'disabled':''} class="${chosen===null?'':o===q[1]?'correct':o===chosen?'wrong':''}">${esc(o)}</button>`).join('')}</div><p class="feedback" aria-live="polite">${chosen===null?'':chosen===q[1]?'¡Correcto!':'Respuesta correcta: '+esc(q[1])}</p><button id="next" class="primary" ${chosen===null?'disabled':''}>${i===qs.length-1?'Ver promedio':'Siguiente'}</button>`} <button id="reset">Reiniciar</button>`;G.querySelector('#topic').onchange=e=>{topic=+e.target.value;reset()};G.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{chosen=opts[+b.dataset.o];if(chosen===q[1])n++;draw()});btn('next',()=>{i++;chosen=null;if(i<qs.length)opts=shuffle(qs[i].slice(1));draw()});btn('reset',reset)}reset()}
+quiz();
+</script>
+</body>
+</html>
